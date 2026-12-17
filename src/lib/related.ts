@@ -1,4 +1,5 @@
-import { calculators, getCalculator } from "./catalog";
+import { calculators, getCalculator, calculatorPagesFor } from "./catalog";
+import { canonicalCalculatorSlug } from "./calculator-groups";
 import type { Calculator } from "./types";
 
 /** Eksplisitte relasjoner – overstyrer kategoriens første treff. */
@@ -117,17 +118,13 @@ export const RELATED_BY_SLUG: Record<string, string[]> = {
 };
 
 export function relatedCalculators(slug: string, limit = 4): Calculator[] {
-  const explicit = RELATED_BY_SLUG[slug];
-  if (explicit) {
-    return explicit
-      .map((s) => getCalculator(s))
-      .filter((c): c is Calculator => Boolean(c))
-      .slice(0, limit);
-  }
+  const canonical = canonicalCalculatorSlug(slug);
   const current = getCalculator(slug);
   if (!current) return [];
-  return calculators
-    .filter((c) => c.slug !== slug && c.category === current.category)
+  const explicit = RELATED_BY_SLUG[slug] ?? [];
+  const fallback = calculators.filter((c) => c.category === current.category).map((c) => c.slug);
+  return calculatorPagesFor([...explicit, ...fallback])
+    .filter((c) => c.slug !== canonical)
     .slice(0, limit);
 }
 

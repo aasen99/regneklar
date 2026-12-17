@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { calculators } from "@/lib/catalog";
+import { calculatorPages } from "@/lib/catalog";
 import { categories } from "@/lib/categories";
 import { formulas } from "@/lib/formulas";
 import { SITE_URL } from "@/lib/seo";
@@ -33,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
-    ...calculators.map((c) => ({
+    ...calculatorPages.map((c) => ({
       url: `${base}/kalkulator/${c.slug}`,
       lastModified: now,
       changeFrequency: "monthly" as const,

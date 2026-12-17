@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { calculators } from "@/lib/catalog";
+import { calculators, calculatorPages } from "@/lib/catalog";
 import { formulas } from "@/lib/formulas";
 import { pageMetadata } from "@/lib/seo";
 
@@ -33,7 +33,7 @@ export default function AboutPage() {
         utregninger. Penger i Fokus går dypere i personlig økonomi.
       </p>
       <p className="mt-4 leading-relaxed text-ink-soft">
-        Nettstedet har {calculators.length} kalkulatorer og {formulas.length}{" "}
+        Nettstedet har {calculatorPages.length} kalkulatorer med {calculators.length} beregninger og {formulas.length}{" "}
         formler innen blant annet matematikk, økonomi, sport og helse, fysikk,
         elektro, statistikk, bygg, mat, skole og hverdagslige utregninger.
       </p>

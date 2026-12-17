@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategory } from "@/lib/categories";
+import { calculatorHref } from "@/lib/calculator-groups";
 import { getCalculator } from "@/lib/catalog";
 import { formulas, getFormula } from "@/lib/formulas";
 import { formulaMetadata } from "@/lib/seo";
@@ -94,7 +95,7 @@ export default async function FormulaPage({ params }: Props) {
       {calculator ? (
         <p className="mt-8">
           <Link
-            href={`/kalkulator/${calculator.slug}`}
+            href={calculatorHref(calculator.slug)}
             className="inline-flex rounded-full bg-pine px-5 py-2.5 text-sm font-medium text-sand hover:bg-pine-dark"
           >
             Åpne {calculator.title}

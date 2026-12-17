@@ -4,7 +4,7 @@ import { CalculatorCard } from "@/components/CalculatorCard";
 import { FormulaCard } from "@/components/FormulaCard";
 import { CATEGORY_SECTIONS } from "@/lib/category-sections";
 import { categories, getCategory, isCategoryId } from "@/lib/categories";
-import { calculatorsByCategory, getCalculator } from "@/lib/catalog";
+import { calculatorPagesInCategory, calculatorPagesFor } from "@/lib/catalog";
 import { formulasByCategory } from "@/lib/formulas";
 import { categoryMetadata } from "@/lib/seo";
 
@@ -27,13 +27,19 @@ export default async function CategoryPage({ params }: Props) {
   const category = getCategory(id);
   if (!category) notFound();
 
-  const calcs = calculatorsByCategory(id);
+  const calcs = calculatorPagesInCategory(id);
   const forms = formulasByCategory(id);
   const sections = CATEGORY_SECTIONS[id];
-  const sectionSlugs = new Set(sections?.flatMap((s) => s.slugs) ?? []);
-  const remainingCalcs = sections
-    ? calcs.filter((c) => !sectionSlugs.has(c.slug))
-    : [];
+  const seen = new Set<string>();
+  const groupedSections = sections?.map((section) => ({
+    ...section,
+    items: calculatorPagesFor(section.slugs).filter((calculator) => {
+      if (seen.has(calculator.slug)) return false;
+      seen.add(calculator.slug);
+      return true;
+    }),
+  }));
+  const remainingCalcs = calcs.filter((c) => !seen.has(c.slug));
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -58,12 +64,10 @@ export default async function CategoryPage({ params }: Props) {
       ) : null}
 
       <h2 className="mt-10 font-serif text-2xl">Kalkulatorer</h2>
-      {sections ? (
+      {groupedSections ? (
         <div className="mt-5 space-y-10">
-          {sections.map((section) => {
-            const items = section.slugs
-              .map((slug) => getCalculator(slug))
-              .filter((c): c is NonNullable<typeof c> => Boolean(c));
+          {groupedSections.map((section) => {
+            const items = section.items;
             if (items.length === 0) return null;
             return (
               <section key={section.title}>

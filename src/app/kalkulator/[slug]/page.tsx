@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { CalculatorCard } from "@/components/CalculatorCard";
 import { CalculatorForm } from "@/components/CalculatorForm";
+import { GroupedCalculatorForm } from "@/components/GroupedCalculatorForm";
+import { CalculatorGroupGuide } from "@/components/CalculatorGroupGuide";
+import { calculatorHref, getCalculatorGroup } from "@/lib/calculator-groups";
 import { JsonLd } from "@/components/JsonLd";
 import { getCategory } from "@/lib/categories";
 import {
-  calculators,
+  calculatorPages,
+  getCalculatorPage,
   getCalculator,
 } from "@/lib/catalog";
 import { PIF_LINKS, relatedCalculators } from "@/lib/related";
@@ -21,12 +25,12 @@ import Link from "next/link";
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return calculators.map((c) => ({ slug: c.slug }));
+  return calculatorPages.map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const calculator = getCalculator(slug);
+  const calculator = getCalculatorPage(slug);
   if (!calculator) return { title: "Ikke funnet" };
   return calculatorMetadata(calculator);
 }
@@ -36,6 +40,9 @@ export default async function CalculatorPage({ params }: Props) {
   const calculator = getCalculator(slug);
   if (!calculator) notFound();
 
+  const group = getCalculatorGroup(slug);
+  if (group && group.slug !== slug) permanentRedirect(calculatorHref(slug));
+  const page = getCalculatorPage(slug) ?? calculator;
   const category = getCategory(calculator.category);
   const related = relatedCalculators(calculator.slug);
   const linkedFormulas = formulas.filter(
@@ -46,18 +53,18 @@ export default async function CalculatorPage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <JsonLd data={calculatorJsonLd(calculator)} />
-      <JsonLd data={faqJsonLd(faqs)} />
+      <JsonLd data={calculatorJsonLd(page)} />
+      {!group ? <JsonLd data={faqJsonLd(faqs)} /> : null}
       <p className="text-xs uppercase tracking-[0.16em] text-pine">
         <Link href={`/kategori/${calculator.category}`} className="hover:underline">
           {category?.title}
         </Link>
       </p>
-      <h1 className="mt-2 font-serif text-4xl text-ink">{calculator.title}</h1>
+      <h1 className="mt-2 font-serif text-4xl text-ink">{page.title}</h1>
       <p className="mt-3 max-w-2xl text-lg text-ink-soft">
-        {calculator.description}
+        {page.description}
       </p>
-      {calculator.source ? (
+      {!group && calculator.source ? (
         <p className="mt-4 max-w-2xl text-sm text-ink-soft">
           Sist faglig kontrollert:{" "}
           {calculator.source.reviewedAt.split("-").reverse().join(".")}. Kilde:{" "}
@@ -72,7 +79,7 @@ export default async function CalculatorPage({ params }: Props) {
           .
         </p>
       ) : null}
-      {pifLink ? (
+      {!group && pifLink ? (
         <p className="mt-3 max-w-2xl text-sm text-ink-soft">
           <a
             href={pifLink.href}
@@ -86,9 +93,12 @@ export default async function CalculatorPage({ params }: Props) {
       ) : null}
 
       <div className="mt-8">
-        <CalculatorForm slug={calculator.slug} />
+        {group ? <GroupedCalculatorForm slug={calculator.slug} /> : <CalculatorForm slug={calculator.slug} />}
       </div>
 
+      {group ? (
+        <CalculatorGroupGuide slug={slug} />
+      ) : (
       <section className="mt-10 rounded-2xl border border-line bg-sand p-6">
         <h2 className="font-serif text-2xl">Vanlige spørsmål</h2>
         <dl className="mt-4 space-y-6">
@@ -125,6 +135,7 @@ export default async function CalculatorPage({ params }: Props) {
           </ul>
         ) : null}
       </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-12">

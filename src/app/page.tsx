@@ -4,7 +4,7 @@ import { CalculatorCard } from "@/components/CalculatorCard";
 import { CategoryGrid } from "@/components/CategoryGrid";
 import { JsonLd } from "@/components/JsonLd";
 import { SearchForm } from "@/components/SearchForm";
-import { calculators } from "@/lib/catalog";
+import { calculators, calculatorPages } from "@/lib/catalog";
 import { categories } from "@/lib/categories";
 import { featuredCalculators } from "@/lib/featured";
 import { formulas } from "@/lib/formulas";
@@ -41,7 +41,7 @@ export default function HomePage() {
             <SearchForm large />
           </div>
           <p className="mt-4 text-sm text-ink-soft">
-            {calculators.length} kalkulatorer · {formulas.length} formler ·{" "}
+            {calculatorPages.length} kalkulatorer · {calculators.length} beregninger · {formulas.length} formler ·{" "}
             {categories.length} kategorier
           </p>
         </div>

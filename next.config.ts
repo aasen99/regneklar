@@ -1,11 +1,12 @@
 import type { NextConfig } from "next";
+import { calculatorHref, consolidatedCalculatorRedirects } from "./src/lib/calculator-groups";
 
 const nextConfig: NextConfig = {
   async redirects() {
-    return [
+    const existing = [
       {
         source: "/:path*",
-        has: [{ type: "host", value: "regneklar.no" }],
+        has: [{ type: "host" as const, value: "regneklar.no" }],
         destination: "https://www.regneklar.no/:path*",
         permanent: true,
       },
@@ -224,6 +225,15 @@ const nextConfig: NextConfig = {
         destination: "/kalkulator/sportsdrikk-sukker",
         permanent: true,
       },
+    ];
+    return [
+      ...existing.map((rule) => ({
+        ...rule,
+        destination: rule.destination.startsWith("/kalkulator/")
+          ? calculatorHref(rule.destination.slice("/kalkulator/".length))
+          : rule.destination,
+      })),
+      ...consolidatedCalculatorRedirects(),
     ];
   },
 };
