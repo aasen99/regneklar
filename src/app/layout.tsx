@@ -45,6 +45,9 @@ export const metadata: Metadata = {
     "bygg",
     "Pythagoras",
   ],
+  other: {
+    "google-adsense-account": "ca-pub-3258210332401107",
+  },
   applicationName: "REGNEKLAR",
   manifest: "/site.webmanifest",
   icons: {
