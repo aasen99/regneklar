@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { getCategory } from "@/lib/categories";
+import { formulaHref } from "@/lib/formula-routing";
 import type { Formula } from "@/lib/types";
 
 export function FormulaCard({ formula }: { formula: Formula }) {
   const category = getCategory(formula.category);
   return (
     <Link
-      href={`/formler/${formula.slug}`}
+      href={formulaHref(formula)}
       className="block rounded-2xl border border-line bg-sand p-5 transition hover:border-pine/40"
     >
       <span className="text-[11px] uppercase tracking-[0.16em] text-pine">

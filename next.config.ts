@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { formulas } from "./src/lib/formulas";
+import { consolidatedFormulaRedirects } from "./src/lib/formula-routing";
 import { calculatorHref, consolidatedCalculatorRedirects } from "./src/lib/calculator-groups";
 
 const nextConfig: NextConfig = {
@@ -234,6 +236,7 @@ const nextConfig: NextConfig = {
           : rule.destination,
       })),
       ...consolidatedCalculatorRedirects(),
+      ...consolidatedFormulaRedirects(formulas),
     ];
   },
 };
