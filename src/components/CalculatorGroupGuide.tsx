@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCalculatorGroup } from "@/lib/calculator-groups";
 import { getCalculator } from "@/lib/catalog";
 import { formulas } from "@/lib/formulas";
+import { formulaHref, isConsolidatedFormula } from "@/lib/formula-routing";
 import { PIF_LINKS } from "@/lib/related";
 
 export function CalculatorGroupGuide({ slug }: { slug: string }) {
@@ -41,10 +42,10 @@ export function CalculatorGroupGuide({ slug }: { slug: string }) {
                 <ul className="mt-4 space-y-2 text-sm">
                   {linked.map((formula) => (
                     <li key={formula.slug}>
-                      <Link className="text-pine hover:underline" href={`/formler/${formula.slug}`}>
+                      <Link className="text-pine hover:underline" href={formulaHref(formula)}>
                         Se formelen {formula.title}
                       </Link>
-                      {formula.example ? <p className="mt-1 text-ink-soft">{formula.example}</p> : null}
+                      {formula.example && !isConsolidatedFormula(formula) ? <p className="mt-1 text-ink-soft">{formula.example}</p> : null}
                     </li>
                   ))}
                 </ul>

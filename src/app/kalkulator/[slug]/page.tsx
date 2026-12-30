@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CalculatorCard } from "@/components/CalculatorCard";
+import { ConsolidatedFormulas } from "@/components/ConsolidatedFormulas";
+import { formulaHref } from "@/lib/formula-routing";
 import { CalculatorForm } from "@/components/CalculatorForm";
 import { GroupedCalculatorForm } from "@/components/GroupedCalculatorForm";
 import { CalculatorGroupGuide } from "@/components/CalculatorGroupGuide";
@@ -92,7 +94,7 @@ export default async function CalculatorPage({ params }: Props) {
         </p>
       ) : null}
 
-      <div className="mt-8">
+      <div id="kalkulator" className="mt-8 scroll-mt-24">
         {group ? <GroupedCalculatorForm slug={calculator.slug} /> : <CalculatorForm slug={calculator.slug} />}
       </div>
 
@@ -125,7 +127,7 @@ export default async function CalculatorPage({ params }: Props) {
             {linkedFormulas.map((formula) => (
               <li key={formula.slug}>
                 <Link
-                  href={`/formler/${formula.slug}`}
+                  href={formulaHref(formula)}
                   className="text-pine hover:underline"
                 >
                   Se formelen {formula.title}
@@ -136,6 +138,8 @@ export default async function CalculatorPage({ params }: Props) {
         ) : null}
       </section>
       )}
+
+      <ConsolidatedFormulas slug={page.slug} />
 
       {related.length > 0 && (
         <section className="mt-12">
